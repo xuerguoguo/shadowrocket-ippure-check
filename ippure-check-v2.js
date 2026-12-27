@@ -6,7 +6,9 @@ var STORE_KEY = "ippure_check_v2_last";
 var finished = false;
 function done() { if (!finished) { finished = true; $done(); } }
 function notify(t, s, b) { $notification.post(t, s || "", b || ""); }
-function isEventRun() { try { return /(^|[,&;\s])TYPE=EVENT([&;,]|$)/i.test(typeof $argument === "string" ? $argument : ""); } catch (e) { return false; } }
+function runType() { try { var m = (typeof $argument === "string" ? $argument : "").match(/(?:^|[,&;\s])TYPE=([A-Z]+)/i); return m ? String(m[1]).toUpperCase() : ""; } catch (e) { return ""; } }
+function isEventRun() { return runType() === "EVENT"; }
+function isCronRun() { return runType() === "CRON"; }
 function has(v) { return v !== undefined && v !== null && v !== ""; }
 function first(o, keys) { for (var i = 0; o && i < keys.length; i++) if (has(o[keys[i]])) return o[keys[i]]; }
 function normalize(raw) {
@@ -26,12 +28,21 @@ function merge(a, b) {
   return out;
 }
 function duplicate(ip) {
-  if (!isEventRun()) return false;
+  var mode = runType();
+  if (mode !== "EVENT" && mode !== "CRON") return false;
+  var key = mode === "CRON" ? STORE_KEY + "_cron" : STORE_KEY;
   try {
     if (typeof $persistentStore === "undefined") return false;
-    var raw = $persistentStore.read(STORE_KEY), now = Date.now();
-    if (raw) { var last = JSON.parse(raw), dt = now - last.time; if (last.ip === ip && dt >= 0 && dt < 600000) return true; }
-    $persistentStore.write(JSON.stringify({ip:ip,time:now}), STORE_KEY);
+    var raw = $persistentStore.read(key), now = Date.now();
+    if (raw) {
+      var last = JSON.parse(raw);
+      if (last.ip === ip) {
+        if (mode === "CRON") return true;
+        var dt = now - last.time;
+        if (dt >= 0 && dt < 600000) return true;
+      }
+    }
+    $persistentStore.write(JSON.stringify({ip:ip,time:now}), key);
   } catch (e) {}
   return false;
 }

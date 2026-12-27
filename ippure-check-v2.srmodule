@@ -1,10 +1,10 @@
 #!name=节点出口与风险检测
-#!desc=主动查询当前代理出口IP；网络变化检测可选
+#!desc=主动查询当前代理出口IP；每5分钟自动检查，节点切换无需切换网络
 
 [Rule]
 DOMAIN,my.123169.xyz,PROXY
 DOMAIN,my.ippure.com,PROXY
 
 [Script]
-cron "0 0 1 1 *" script-path=https://raw.githubusercontent.com/xuerguoguo/shadowrocket-ippure-check/main/ippure-check-v2.js, argument=TYPE=MANUAL, timeout=30
+cron "*/5 * * * *" script-path=https://raw.githubusercontent.com/xuerguoguo/shadowrocket-ippure-check/main/ippure-check-v2.js, argument=TYPE=CRON, timeout=30
 event = type=network-changed, script-path=https://raw.githubusercontent.com/xuerguoguo/shadowrocket-ippure-check/main/ippure-check-v2.js, argument=TYPE=EVENT, timeout=30
