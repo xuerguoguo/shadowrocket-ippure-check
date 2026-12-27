@@ -39,7 +39,7 @@ function duplicate(ip) {
       if (last.ip === ip) {
         if (mode === "CRON") return true;
         var dt = now - last.time;
-        if (dt >= 0 && dt < 600000) return true;
+        if (dt >= 0 && dt < 5000) return true;
       }
     }
     $persistentStore.write(JSON.stringify({ip:ip,time:now}), key);

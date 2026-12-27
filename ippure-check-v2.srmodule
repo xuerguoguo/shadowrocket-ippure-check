@@ -1,5 +1,5 @@
 #!name=节点出口与风险检测
-#!desc=点击测试链接，主动查询当前代理出口IP
+#!desc=网络变化时主动查询当前代理出口IP
 
 [Rule]
 DOMAIN,my.123169.xyz,PROXY
@@ -7,4 +7,5 @@ DOMAIN,my.ippure.com,PROXY
 DOMAIN,raw.githubusercontent.com,PROXY
 
 [Script]
+event = type=network-changed, script-path=https://raw.githubusercontent.com/xuerguoguo/shadowrocket-ippure-check/main/ippure-check-v2.js, argument=TYPE=EVENT, timeout=30
 http-request ^https?:\/\/raw\.githubusercontent\.com\/xuerguoguo\/shadowrocket-ippure-check\/main\/trigger\.txt$ script-path=https://raw.githubusercontent.com/xuerguoguo/shadowrocket-ippure-check/main/ippure-check-v2.js, argument=TYPE=MANUAL, timeout=30
